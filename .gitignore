@@ -1,0 +1,21 @@
+﻿# Environment files
+**/.env
+**/.env.*
+!**/.env.example
+
+# Dependencies
+**/vendor/
+**/node_modules/
+
+# Build files
+/frontend/dist/
+/backend/public/build/
+
+# Laravel temporary files
+/backend/storage/*.key
+/backend/bootstrap/cache/*.php
+
+# Logs and system files
+*.log
+.DS_Store
+Thumbs.db
