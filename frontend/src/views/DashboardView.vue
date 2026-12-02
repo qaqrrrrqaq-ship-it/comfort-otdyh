@@ -1,79 +1,51 @@
+
 <script setup>
+import {
+  Globe,
+  Map,
+  Users,
+  Hotel,
+  ArrowUpRight,
+  Sparkles,
+} from '@lucide/vue'
+
+import AppSidebar from '../components/AppSidebar.vue'
+
 const sections = [
   {
     number: '01',
     title: 'Страны',
     description: 'Просмотр и управление списком стран',
     link: '/countries',
-    icon: '◎',
+    icon: Globe,
   },
   {
     number: '02',
     title: 'Туры',
     description: 'Управление туристическими направлениями',
     link: '/tours',
-    icon: '✧',
+    icon: Map,
   },
   {
     number: '03',
     title: 'Клиенты',
     description: 'Просмотр информации о клиентах',
     link: '/clients',
-    icon: '♧',
+    icon: Users,
   },
   {
     number: '04',
     title: 'Отели и номера',
     description: 'Просмотр отелей, номеров и клиентов',
     link: '/hotels',
-    icon: '⌂',
+    icon: Hotel,
   },
 ]
 </script>
 
 <template>
   <div class="dashboard-layout">
-    <aside class="sidebar">
-      <RouterLink to="/" class="auth-logo">
-        ✦ Комфорт<span>Отдых</span>
-      </RouterLink>
-
-      <span class="sidebar-label">ГЛАВНОЕ МЕНЮ</span>
-
-      <nav class="sidebar-nav">
-        <RouterLink to="/dashboard" class="sidebar-link active">
-          <span>▦</span>
-          Панель управления
-        </RouterLink>
-
-        <RouterLink to="/countries" class="sidebar-link">
-          <span>◎</span>
-          Список стран
-        </RouterLink>
-
-        <RouterLink to="/clients" class="sidebar-link">
-          <span>♧</span>
-          Список клиентов
-        </RouterLink>
-
-        <RouterLink to="/tours" class="sidebar-link">
-          <span>✧</span>
-          Список туров
-        </RouterLink>
-      </nav>
-
-      <div class="sidebar-bottom">
-        <RouterLink to="/" class="sidebar-link">
-          <span>↗</span>
-          На главную
-        </RouterLink>
-
-        <RouterLink to="/login" class="sidebar-link logout-link">
-          <span>↪</span>
-          Выйти
-        </RouterLink>
-      </div>
-    </aside>
+    <AppSidebar active="dashboard" />
 
     <main class="dashboard-main">
       <header class="dashboard-header">
@@ -100,7 +72,10 @@ const sections = [
             в одном удобном пространстве.
           </p>
         </div>
-        <div class="welcome-decoration">✦</div>
+
+        <div class="welcome-decoration">
+          <Sparkles :size="48" :stroke-width="1.2" />
+        </div>
       </section>
 
       <section class="dashboard-section">
@@ -120,13 +95,23 @@ const sections = [
           >
             <div class="card-top">
               <span class="card-number">{{ section.number }}</span>
-              <span class="card-icon">{{ section.icon }}</span>
+
+              <span class="card-icon">
+                <component
+                  :is="section.icon"
+                  :size="24"
+                  :stroke-width="1.6"
+                />
+              </span>
             </div>
 
             <h3>{{ section.title }}</h3>
             <p>{{ section.description }}</p>
 
-            <span class="card-link">Перейти <span>↗</span></span>
+            <span class="card-link">
+              Перейти
+              <ArrowUpRight :size="17" :stroke-width="1.8" />
+            </span>
           </RouterLink>
         </div>
       </section>

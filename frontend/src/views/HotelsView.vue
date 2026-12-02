@@ -6,6 +6,8 @@ import {
   Users,
   MapPin,
   Ticket,
+  Building2,
+  UserRound,
 } from '@lucide/vue'
 
 import AppSidebar from '../components/AppSidebar.vue'
@@ -41,11 +43,22 @@ const hotels = [
     ],
   },
 ]
+
+const totalRooms = hotels.reduce(
+  (sum, hotel) => sum + hotel.rooms.length,
+  0,
+)
+
+const occupiedRooms = hotels.reduce(
+  (sum, hotel) =>
+    sum + hotel.rooms.filter((room) => room.client !== 'Не назначен').length,
+  0,
+)
 </script>
 
 <template>
   <div class="dashboard-layout">
-    <AppSidebar />
+    <AppSidebar active="hotels" />
 
     <main class="dashboard-main">
       <header class="dashboard-header">
@@ -65,7 +78,7 @@ const hotels = [
 
       <section class="page-intro">
         <div>
-          <h2>Комфорт в каждой поездке.</h2>
+          <h2>Комфорт в каждой поездке</h2>
           <p>
             Просматривайте отели, номера и информацию
             о клиентах, связанных с туристическими направлениями.
@@ -75,7 +88,10 @@ const hotels = [
 
       <section class="hotel-summary">
         <div class="hotel-summary-card">
-          <Hotel :size="22" />
+          <div class="hotel-summary-icon">
+            <Building2 :size="21" />
+          </div>
+
           <div>
             <strong>{{ hotels.length }}</strong>
             <span>Отеля</span>
@@ -83,27 +99,23 @@ const hotels = [
         </div>
 
         <div class="hotel-summary-card">
-          <BedDouble :size="22" />
+          <div class="hotel-summary-icon">
+            <BedDouble :size="21" />
+          </div>
+
           <div>
-            <strong>
-              {{ hotels.reduce((sum, hotel) => sum + hotel.rooms.length, 0) }}
-            </strong>
+            <strong>{{ totalRooms }}</strong>
             <span>Номера</span>
           </div>
         </div>
 
         <div class="hotel-summary-card">
-          <Users :size="22" />
+          <div class="hotel-summary-icon">
+            <Users :size="21" />
+          </div>
+
           <div>
-            <strong>
-              {{
-                hotels.reduce(
-                  (sum, hotel) =>
-                    sum + hotel.rooms.filter((room) => room.client !== 'Не назначен').length,
-                  0,
-                )
-              }}
-            </strong>
+            <strong>{{ occupiedRooms }}</strong>
             <span>Размещённых клиентов</span>
           </div>
         </div>
@@ -115,60 +127,74 @@ const hotels = [
             <span class="section-label">РАЗМЕЩЕНИЕ</span>
             <h2>Список отелей</h2>
           </div>
+
+          <span class="data-count">
+            {{ hotels.length }} объекта
+          </span>
         </div>
 
-        <article
-          v-for="hotel in hotels"
-          :key="hotel.id"
-          class="hotel-card"
-        >
-          <div class="hotel-card-header">
-            <div class="hotel-icon">
-              <Hotel :size="23" />
+        <div class="hotels-grid">
+          <article
+            v-for="hotel in hotels"
+            :key="hotel.id"
+            class="hotel-card"
+          >
+            <div class="hotel-card-header">
+              <div class="hotel-icon">
+                <Hotel :size="23" :stroke-width="1.5" />
+              </div>
+
+              <div class="hotel-title">
+                <h3>{{ hotel.name }}</h3>
+
+                <span class="hotel-country">
+                  <MapPin :size="14" />
+                  {{ hotel.country }}
+                </span>
+              </div>
             </div>
 
-            <div class="hotel-title">
-              <h3>{{ hotel.name }}</h3>
-
-              <span>
-                <MapPin :size="14" />
-                {{ hotel.country }}
-              </span>
-            </div>
-          </div>
-
-          <div class="hotel-tour">
-            <Ticket :size="15" />
-            <span>Связанный тур</span>
-            <strong>{{ hotel.tour }}</strong>
-          </div>
-
-          <div class="hotel-rooms">
-            <div class="hotel-rooms-heading">
-              <h4>Номера и клиенты</h4>
-              <span>{{ hotel.rooms.length }} номера</span>
+            <div class="hotel-tour">
+              <Ticket :size="16" />
+              <div>
+                <span>СВЯЗАННЫЙ ТУР</span>
+                <strong>{{ hotel.tour }}</strong>
+              </div>
             </div>
 
-            <div
-              v-for="room in hotel.rooms"
-              :key="room.number"
-              class="hotel-room-row"
-            >
-              <div class="room-number">
-                <BedDouble :size="17" />
-                <div>
-                  <strong>№ {{ room.number }}</strong>
-                  <span>{{ room.type }}</span>
+            <div class="hotel-rooms">
+              <div class="hotel-rooms-heading">
+                <h4>Номера и клиенты</h4>
+                <span>{{ hotel.rooms.length }} номера</span>
+              </div>
+
+              <div
+                v-for="room in hotel.rooms"
+                :key="room.number"
+                class="hotel-room-row"
+              >
+                <div class="room-number">
+                  <div class="room-icon">
+                    <BedDouble :size="17" />
+                  </div>
+
+                  <div>
+                    <strong>№ {{ room.number }}</strong>
+                    <span>{{ room.type }}</span>
+                  </div>
+                </div>
+
+                <div
+                  class="room-client"
+                  :class="{ 'room-client-empty': room.client === 'Не назначен' }"
+                >
+                  <UserRound :size="15" />
+                  <span>{{ room.client }}</span>
                 </div>
               </div>
-
-              <div class="room-client">
-                <Users :size="15" />
-                <span>{{ room.client }}</span>
-              </div>
             </div>
-          </div>
-        </article>
+          </article>
+        </div>
       </section>
     </main>
   </div>

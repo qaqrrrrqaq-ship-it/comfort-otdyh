@@ -1,5 +1,8 @@
+
 <script setup>
 import { ref } from 'vue'
+import { Plus, Trash2, Globe2, ArrowUpRight } from '@lucide/vue'
+
 import AppSidebar from '../components/AppSidebar.vue'
 
 const countries = ref([
@@ -46,11 +49,12 @@ function deleteCountry(id) {
         </div>
 
         <RouterLink to="/countries/create" class="primary-button">
-          <span>+</span> Добавить страну
+          <Plus :size="18" />
+          Добавить страну
         </RouterLink>
       </section>
 
-      <section class="data-section">
+      <section class="countries-section">
         <div class="data-heading">
           <div>
             <span class="section-label">СПРАВОЧНИК</span>
@@ -62,37 +66,50 @@ function deleteCountry(id) {
           </span>
         </div>
 
-        <div class="data-table">
-          <div class="data-table-header">
-            <span>№</span>
-            <span>Название страны</span>
-            <span>Действия</span>
-          </div>
-
-          <div
+        <div v-if="countries.length" class="countries-grid">
+          <article
             v-for="(country, index) in countries"
             :key="country.id"
-            class="data-table-row"
+            class="country-card"
           >
-            <span class="row-number">
-              {{ String(index + 1).padStart(2, '0') }}
-            </span>
+            <div class="country-card-top">
+              <span class="country-number">
+                {{ String(index + 1).padStart(2, '0') }}
+              </span>
 
-            <strong>{{ country.name }}</strong>
+              <span class="country-icon">
+                <Globe2 :size="23" :stroke-width="1.5" />
+              </span>
+            </div>
 
-            <button
-              class="delete-button"
-              type="button"
-              @click="deleteCountry(country.id)"
-            >
-              Удалить
-            </button>
-          </div>
+            <div class="country-card-content">
+              <span class="country-caption">НАПРАВЛЕНИЕ</span>
+              <h3>{{ country.name }}</h3>
+            </div>
 
-          <div v-if="countries.length === 0" class="empty-state">
-            <span>✧</span>
-            <p>Список стран пока пуст.</p>
-          </div>
+            <div class="country-card-bottom">
+              <span class="country-status">В справочнике</span>
+
+              <button
+                class="country-delete-button"
+                type="button"
+                :aria-label="`Удалить страну ${country.name}`"
+                @click="deleteCountry(country.id)"
+              >
+                <Trash2 :size="17" />
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <div v-else class="countries-empty">
+          <Globe2 :size="34" :stroke-width="1.4" />
+          <h3>Пока нет стран</h3>
+          <p>Добавьте первое направление в справочник.</p>
+          <RouterLink to="/countries/create" class="primary-button">
+            <Plus :size="18" />
+            Добавить страну
+          </RouterLink>
         </div>
       </section>
     </main>

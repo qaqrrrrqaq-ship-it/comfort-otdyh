@@ -1,12 +1,22 @@
 
 <script setup>
 import { ref } from 'vue'
-import { Plus, Ticket, MapPin } from '@lucide/vue'
+import {
+  Plus,
+  Ticket,
+  MapPin,
+  ArrowLeft,
+  Check,
+} from '@lucide/vue'
+
 import AppSidebar from '../components/AppSidebar.vue'
 
 const tourName = ref('')
 const tourNumber = ref('')
 const selectedCountry = ref('')
+
+const errorMessage = ref('')
+const successMessage = ref('')
 
 const countries = [
   'Италия',
@@ -16,15 +26,16 @@ const countries = [
 ]
 
 function submitTour() {
-  if (
-    !tourName.value.trim() ||
-    !tourNumber.value.trim() ||
-    !selectedCountry.value
-  ) {
+  errorMessage.value = ''
+  successMessage.value = ''
+
+  if (!tourName.value.trim() || !tourNumber.value.trim() || !selectedCountry.value) {
+    errorMessage.value = 'Заполните все обязательные поля.'
     return
   }
 
-  alert('Макет формы готов. Сохранение тура будет реализовано позже.')
+  successMessage.value =
+    'Форма заполнена. Сохранение тура подключим позже.'
 
   tourName.value = ''
   tourNumber.value = ''
@@ -62,8 +73,12 @@ function submitTour() {
         </div>
       </section>
 
-      <section class="form-section">
+      <section class="form-section tour-form-section">
         <div class="form-heading">
+          <div class="form-heading-icon">
+            <Ticket :size="25" :stroke-width="1.5" />
+          </div>
+
           <span class="section-label">НОВОЕ ПРЕДЛОЖЕНИЕ</span>
           <h2>Информация о туре</h2>
           <p>Заполните все обязательные поля.</p>
@@ -71,7 +86,6 @@ function submitTour() {
 
         <form class="admin-form" @submit.prevent="submitTour">
           <label for="tourName">
-            <Ticket :size="15" />
             Название тура
           </label>
 
@@ -82,6 +96,7 @@ function submitTour() {
             placeholder="Например, Романтическая Италия"
             maxlength="150"
             required
+            @input="errorMessage = ''; successMessage = ''"
           />
 
           <label for="tourNumber">
@@ -95,17 +110,19 @@ function submitTour() {
             placeholder="Например, TR-005"
             maxlength="50"
             required
+            @input="errorMessage = ''; successMessage = ''"
           />
 
-          <label for="selectedCountry">
+          <label for="selectedCountry" class="country-field-label">
             <MapPin :size="15" />
-            Страна назначения
+            <span>Страна назначения</span>
           </label>
 
           <select
             id="selectedCountry"
             v-model="selectedCountry"
             required
+            @change="errorMessage = ''; successMessage = ''"
           >
             <option value="" disabled>
               Выберите страну
@@ -120,13 +137,23 @@ function submitTour() {
             </option>
           </select>
 
+          <p v-if="errorMessage" class="form-message form-error">
+            {{ errorMessage }}
+          </p>
+
+          <p v-if="successMessage" class="form-message form-success">
+            <Check :size="17" />
+            {{ successMessage }}
+          </p>
+
           <div class="form-actions">
             <RouterLink to="/tours" class="secondary-button">
-              Отмена
+              <ArrowLeft :size="17" />
+              Вернуться к списку
             </RouterLink>
 
             <button type="submit" class="primary-button">
-              <Plus :size="16" />
+              <Plus :size="18" />
               Сохранить тур
             </button>
           </div>

@@ -1,5 +1,7 @@
+
 <script setup>
 import { ref } from 'vue'
+import { Sparkles, ArrowLeft } from '@lucide/vue'
 
 const fullName = ref('')
 const email = ref('')
@@ -12,12 +14,13 @@ const passwordConfirmation = ref('')
   <main class="auth-page">
     <section class="auth-card register-card">
       <RouterLink to="/" class="auth-logo">
-        ✦ Комфорт<span>Отдых</span>
+        <Sparkles :size="21" :stroke-width="1.6" />
+        Комфорт<span>Отдых</span>
       </RouterLink>
 
       <span class="section-label">НАЧНИТЕ СВОЁ ПУТЕШЕСТВИЕ</span>
 
-      <h1>Создайте аккаунт.</h1>
+      <h1>Создайте аккаунт</h1>
 
       <p class="auth-description">
         Зарегистрируйтесь, чтобы получить доступ к возможностям сервиса.
@@ -80,7 +83,7 @@ const passwordConfirmation = ref('')
       </p>
 
       <RouterLink to="/" class="back-home">
-        ← Вернуться на главную
+        Вернуться на главную
       </RouterLink>
     </section>
   </main>

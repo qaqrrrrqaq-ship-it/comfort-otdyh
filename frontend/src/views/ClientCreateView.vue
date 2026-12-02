@@ -1,13 +1,24 @@
 
 <script setup>
 import { ref } from 'vue'
-import { UserPlus, User, Phone, Ticket } from '@lucide/vue'
+import {
+  UserPlus,
+  User,
+  Phone,
+  Ticket,
+  ArrowLeft,
+  Check,
+} from '@lucide/vue'
+
 import AppSidebar from '../components/AppSidebar.vue'
 
 const fullName = ref('')
 const phone = ref('')
 const clientNumber = ref('')
 const selectedTour = ref('')
+
+const errorMessage = ref('')
+const successMessage = ref('')
 
 const tours = [
   'Романтическая Италия',
@@ -17,15 +28,20 @@ const tours = [
 ]
 
 function submitClient() {
+  errorMessage.value = ''
+  successMessage.value = ''
+
   if (
     !fullName.value.trim() ||
     !phone.value.trim() ||
     !clientNumber.value.trim()
   ) {
+    errorMessage.value = 'Заполните все обязательные поля.'
     return
   }
 
-  alert('Макет формы готов. Сохранение клиента будет реализовано позже.')
+  successMessage.value =
+    'Форма заполнена. Сохранение клиента подключим позже.'
 
   fullName.value = ''
   phone.value = ''
@@ -56,7 +72,7 @@ function submitClient() {
 
       <section class="page-intro">
         <div>
-          <h2>Новый путешественник.</h2>
+          <h2>Новый путешественник</h2>
           <p>
             Добавьте клиента в систему и при необходимости
             назначьте ему туристическое предложение.
@@ -64,8 +80,12 @@ function submitClient() {
         </div>
       </section>
 
-      <section class="form-section">
+      <section class="form-section client-form-section">
         <div class="form-heading">
+          <div class="form-heading-icon">
+            <UserPlus :size="25" :stroke-width="1.5" />
+          </div>
+
           <span class="section-label">НОВАЯ ЗАПИСЬ</span>
           <h2>Информация о клиенте</h2>
           <p>Заполните необходимые данные.</p>
@@ -84,6 +104,7 @@ function submitClient() {
             placeholder="Введите ФИО клиента"
             maxlength="150"
             required
+            @input="errorMessage = ''; successMessage = ''"
           />
 
           <label for="phone">
@@ -98,6 +119,7 @@ function submitClient() {
             placeholder="+7 900 000-00-00"
             maxlength="30"
             required
+            @input="errorMessage = ''; successMessage = ''"
           />
 
           <label for="clientNumber">
@@ -111,16 +133,18 @@ function submitClient() {
             placeholder="Например, CL-005"
             maxlength="50"
             required
+            @input="errorMessage = ''; successMessage = ''"
           />
 
-          <label for="selectedTour">
+          <label for="selectedTour" class="client-tour-field-label">
             <Ticket :size="15" />
-            Назначенный тур
+            <span>Назначенный тур</span>
           </label>
 
           <select
             id="selectedTour"
             v-model="selectedTour"
+            @change="errorMessage = ''; successMessage = ''"
           >
             <option value="">
               Не назначать тур
@@ -135,13 +159,23 @@ function submitClient() {
             </option>
           </select>
 
+          <p v-if="errorMessage" class="form-message form-error">
+            {{ errorMessage }}
+          </p>
+
+          <p v-if="successMessage" class="form-message form-success">
+            <Check :size="17" />
+            {{ successMessage }}
+          </p>
+
           <div class="form-actions">
             <RouterLink to="/clients" class="secondary-button">
-              Отмена
+              <ArrowLeft :size="17" />
+              Вернуться к списку
             </RouterLink>
 
             <button type="submit" class="primary-button">
-              <UserPlus :size="16" />
+              <UserPlus :size="17" />
               Сохранить клиента
             </button>
           </div>

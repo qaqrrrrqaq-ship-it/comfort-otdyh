@@ -1,14 +1,41 @@
 
 <script setup>
 import { ref } from 'vue'
-import { Plus, Trash2, MapPin, Ticket } from '@lucide/vue'
+import {
+  Plus,
+  Trash2,
+  MapPin,
+  Ticket,
+  ArrowUpRight,
+} from '@lucide/vue'
+
 import AppSidebar from '../components/AppSidebar.vue'
 
 const tours = ref([
-  { id: 1, name: 'Романтическая Италия', number: 'TR-001', country: 'Италия' },
-  { id: 2, name: 'Парижские каникулы', number: 'TR-002', country: 'Франция' },
-  { id: 3, name: 'Отдых на побережье', number: 'TR-003', country: 'Испания' },
-  { id: 4, name: 'Греческие острова', number: 'TR-004', country: 'Греция' },
+  {
+    id: 1,
+    name: 'Романтическая Италия',
+    number: 'TR-001',
+    country: 'Италия',
+  },
+  {
+    id: 2,
+    name: 'Парижские каникулы',
+    number: 'TR-002',
+    country: 'Франция',
+  },
+  {
+    id: 3,
+    name: 'Отдых на побережье',
+    number: 'TR-003',
+    country: 'Испания',
+  },
+  {
+    id: 4,
+    name: 'Греческие острова',
+    number: 'TR-004',
+    country: 'Греция',
+  },
 ])
 
 function deleteTour(id) {
@@ -46,12 +73,12 @@ function deleteTour(id) {
         </div>
 
         <RouterLink to="/tours/create" class="primary-button">
-          <Plus :size="17" />
+          <Plus :size="18" />
           Добавить тур
         </RouterLink>
       </section>
 
-      <section class="data-section">
+      <section class="tours-section">
         <div class="data-heading">
           <div>
             <span class="section-label">КАТАЛОГ ПРЕДЛОЖЕНИЙ</span>
@@ -63,51 +90,56 @@ function deleteTour(id) {
           </span>
         </div>
 
-        <div class="data-table">
-          <div class="data-table-header tours-table-header">
-            <span>№</span>
-            <span>Название тура</span>
-            <span>Номер</span>
-            <span>Страна</span>
-            <span>Действия</span>
-          </div>
-
-          <div
-            v-for="(tour, index) in tours"
+        <div v-if="tours.length" class="tours-grid">
+          <article
+            v-for="tour in tours"
             :key="tour.id"
-            class="data-table-row tours-table-row"
+            class="tour-card"
           >
-            <span class="row-number">
-              {{ String(index + 1).padStart(2, '0') }}
-            </span>
+            <div class="tour-card-top">
+              <span class="tour-card-number">
+                {{ tour.number }}
+              </span>
 
-            <strong>{{ tour.name }}</strong>
+              <span class="tour-card-icon">
+                <Ticket :size="23" :stroke-width="1.5" />
+              </span>
+            </div>
 
-            <span class="tour-number">
-              <Ticket :size="14" />
-              {{ tour.number }}
-            </span>
+            <div class="tour-card-content">
+              <span class="tour-caption">ТУРИСТИЧЕСКОЕ ПРЕДЛОЖЕНИЕ</span>
+              <h3>{{ tour.name }}</h3>
 
-            <span class="tour-country">
-              <MapPin :size="14" />
-              {{ tour.country }}
-            </span>
+              <div class="tour-card-country">
+                <MapPin :size="16" />
+                <span>{{ tour.country }}</span>
+              </div>
+            </div>
 
-            <button
-              class="delete-button"
-              type="button"
-              @click="deleteTour(tour.id)"
-              aria-label="Удалить тур"
-            >
-              <Trash2 :size="15" />
-              Удалить
-            </button>
-          </div>
+            <div class="tour-card-bottom">
+              <span class="tour-status">В каталоге</span>
 
-          <div v-if="tours.length === 0" class="empty-state">
-            <Ticket :size="30" />
-            <p>Список туров пока пуст.</p>
-          </div>
+              <button
+                class="tour-delete-button"
+                type="button"
+                :aria-label="`Удалить тур ${tour.name}`"
+                @click="deleteTour(tour.id)"
+              >
+                <Trash2 :size="17" />
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <div v-else class="tours-empty">
+          <Ticket :size="34" :stroke-width="1.4" />
+          <h3>Пока нет туров</h3>
+          <p>Добавьте первое туристическое предложение.</p>
+
+          <RouterLink to="/tours/create" class="primary-button">
+            <Plus :size="18" />
+            Добавить тур
+          </RouterLink>
         </div>
       </section>
     </main>

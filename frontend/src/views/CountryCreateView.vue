@@ -1,12 +1,33 @@
+
 <script setup>
 import { ref } from 'vue'
+import { ArrowLeft, Plus, Globe2, Check } from '@lucide/vue'
+
 import AppSidebar from '../components/AppSidebar.vue'
+
 const countryName = ref('')
+const errorMessage = ref('')
+const successMessage = ref('')
 
 function submitCountry() {
-  if (!countryName.value.trim()) return
+  const name = countryName.value.trim()
 
-  alert('Макет формы готов. Сохранение в базу данных будет реализовано позже.')
+  errorMessage.value = ''
+  successMessage.value = ''
+
+  if (!name) {
+    errorMessage.value = 'Введите название страны.'
+    return
+  }
+
+  if (name.length < 2) {
+    errorMessage.value = 'Название должно содержать не менее двух символов.'
+    return
+  }
+
+  successMessage.value =
+    'Форма заполнена. Сохранение в базу данных подключим позже.'
+
   countryName.value = ''
 }
 </script>
@@ -41,11 +62,15 @@ function submitCountry() {
         </div>
       </section>
 
-      <section class="form-section">
+      <section class="form-section country-form-section">
         <div class="form-heading">
+          <div class="form-heading-icon">
+            <Globe2 :size="25" :stroke-width="1.5" />
+          </div>
+
           <span class="section-label">НОВАЯ ЗАПИСЬ</span>
           <h2>Информация о стране</h2>
-          <p>Заполните обязательное поле ниже.</p>
+          <p>Укажите название нового туристического направления.</p>
         </div>
 
         <form class="admin-form" @submit.prevent="submitCountry">
@@ -57,15 +82,28 @@ function submitCountry() {
             type="text"
             placeholder="Например, Италия"
             maxlength="100"
+            autocomplete="off"
             required
+            @input="errorMessage = ''; successMessage = ''"
           />
+
+          <p v-if="errorMessage" class="form-message form-error">
+            {{ errorMessage }}
+          </p>
+
+          <p v-if="successMessage" class="form-message form-success">
+            <Check :size="17" />
+            {{ successMessage }}
+          </p>
 
           <div class="form-actions">
             <RouterLink to="/countries" class="secondary-button">
-              Отмена
+              <ArrowLeft :size="17" />
+              Вернуться к списку
             </RouterLink>
 
             <button type="submit" class="primary-button">
+              <Plus :size="18" />
               Сохранить страну
             </button>
           </div>

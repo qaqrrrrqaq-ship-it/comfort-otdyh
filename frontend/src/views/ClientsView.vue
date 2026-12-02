@@ -1,7 +1,16 @@
 
 <script setup>
 import { ref } from 'vue'
-import { Users, Trash2, Pencil, Plus, Phone, Ticket } from '@lucide/vue'
+import {
+  Users,
+  Trash2,
+  Pencil,
+  Plus,
+  Phone,
+  Ticket,
+  UserRound,
+} from '@lucide/vue'
+
 import AppSidebar from '../components/AppSidebar.vue'
 
 const clients = ref([
@@ -84,7 +93,7 @@ function deleteClient(id) {
 
       <section class="page-intro">
         <div>
-          <h2>Наши путешественники.</h2>
+          <h2>Наши путешественники</h2>
           <p>
             Просматривайте информацию о клиентах
             и управляйте назначенными турами.
@@ -97,7 +106,7 @@ function deleteClient(id) {
         </RouterLink>
       </section>
 
-      <section class="data-section">
+      <section class="clients-section">
         <div class="data-heading">
           <div>
             <span class="section-label">КЛИЕНТСКАЯ БАЗА</span>
@@ -109,43 +118,45 @@ function deleteClient(id) {
           </span>
         </div>
 
-        <div class="data-table clients-table">
-          <div class="data-table-header clients-table-header">
-            <span>№</span>
-            <span>Клиент</span>
-            <span>Телефон</span>
-            <span>Номер</span>
-            <span>Назначенный тур</span>
-            <span>Действия</span>
-          </div>
-
-          <div
+        <div v-if="clients.length" class="clients-grid">
+          <article
             v-for="(client, index) in clients"
             :key="client.id"
-            class="data-table-row clients-table-row"
+            class="client-card"
           >
-            <span class="row-number">
-              {{ String(index + 1).padStart(2, '0') }}
-            </span>
+            <div class="client-card-top">
+              <div class="client-avatar">
+                <UserRound :size="23" :stroke-width="1.5" />
+              </div>
 
-            <strong>{{ client.name }}</strong>
+              <span class="client-card-number">
+                {{ client.number }}
+              </span>
+            </div>
 
-            <span class="client-phone">
-              <Phone :size="14" />
-              {{ client.phone }}
-            </span>
+            <div class="client-card-content">
+              <span class="client-card-index">
+                КЛИЕНТ {{ String(index + 1).padStart(2, '0') }}
+              </span>
 
-            <span class="client-number">
-              {{ client.number }}
-            </span>
+              <h3>{{ client.name }}</h3>
 
-            <div class="client-tour">
+              <div class="client-card-phone">
+                <Phone :size="15" />
+                <span>{{ client.phone }}</span>
+              </div>
+            </div>
+
+            <div class="client-card-tour">
+              <span class="client-tour-label">НАЗНАЧЕННЫЙ ТУР</span>
+
               <template v-if="editingClient === client.id">
                 <select
                   v-model="selectedTour"
                   class="inline-tour-select"
                 >
                   <option value="Не назначен">Не назначен</option>
+
                   <option
                     v-for="tour in tours"
                     :key="tour"
@@ -165,36 +176,45 @@ function deleteClient(id) {
               </template>
 
               <template v-else>
-                <span>
-                  <Ticket :size="14" />
-                  {{ client.tour }}
-                </span>
-
-                <button
-                  class="icon-action"
-                  type="button"
-                  aria-label="Изменить назначенный тур"
-                  @click="startEditing(client)"
-                >
-                  <Pencil :size="15" />
-                </button>
+                <div class="client-tour-value">
+                  <Ticket :size="16" />
+                  <span>{{ client.tour }}</span>
+                </div>
               </template>
             </div>
 
-            <button
-              class="delete-button"
-              type="button"
-              @click="deleteClient(client.id)"
-            >
-              <Trash2 :size="15" />
-              Удалить
-            </button>
-          </div>
+            <div class="client-card-actions">
+              <button
+                v-if="editingClient !== client.id"
+                class="client-edit-button"
+                type="button"
+                @click="startEditing(client)"
+              >
+                <Pencil :size="15" />
+                Изменить тур
+              </button>
 
-          <div v-if="clients.length === 0" class="empty-state">
-            <Users :size="30" />
-            <p>Список клиентов пока пуст.</p>
-          </div>
+              <button
+                class="client-delete-button"
+                type="button"
+                aria-label="Удалить клиента"
+                @click="deleteClient(client.id)"
+              >
+                <Trash2 :size="16" />
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <div v-else class="clients-empty">
+          <Users :size="32" :stroke-width="1.5" />
+          <h3>Список клиентов пока пуст</h3>
+          <p>Добавьте первого клиента, чтобы начать работу.</p>
+
+          <RouterLink to="/clients/create" class="primary-button">
+            <Plus :size="17" />
+            Добавить клиента
+          </RouterLink>
         </div>
       </section>
     </main>
