@@ -1,5 +1,7 @@
 
 <script setup>
+import { ref, computed, onMounted } from 'vue'
+
 import {
   Globe,
   Map,
@@ -7,9 +9,15 @@ import {
   Hotel,
   ArrowUpRight,
   Sparkles,
+  CalendarDays,
 } from '@lucide/vue'
 
 import AppSidebar from '../components/AppSidebar.vue'
+import {
+  countriesApi,
+  toursApi,
+  clientsApi,
+} from '../services/api'
 
 const sections = [
   {
@@ -41,6 +49,72 @@ const sections = [
     icon: Hotel,
   },
 ]
+
+const countriesCount = ref(0)
+const toursCount = ref(0)
+const clientsCount = ref(0)
+
+const tours = ref([])
+const loading = ref(true)
+const errorMessage = ref('')
+
+const currentUser = computed(() => {
+  try {
+    return JSON.parse(localStorage.getItem('auth_user') || '{}')
+  } catch {
+    return {}
+  }
+})
+
+const userName = computed(() => {
+  return currentUser.value.name || 'Администратор'
+})
+
+const userInitial = computed(() => {
+  return userName.value.charAt(0).toUpperCase()
+})
+
+const recentTours = computed(() => {
+  return [...tours.value]
+    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+    .slice(0, 4)
+})
+
+async function loadDashboard() {
+  loading.value = true
+  errorMessage.value = ''
+
+  try {
+    const [countriesData, toursData, clientsData] = await Promise.all([
+      countriesApi.getAll(),
+      toursApi.getAll(),
+      clientsApi.getAll(),
+    ])
+
+    countriesCount.value = countriesData.length
+    toursCount.value = toursData.length
+    clientsCount.value = clientsData.length
+
+    tours.value = toursData
+  } catch (error) {
+    errorMessage.value =
+      error.message || 'Не удалось загрузить данные панели управления.'
+  } finally {
+    loading.value = false
+  }
+}
+
+function formatDate(date) {
+  if (!date) return 'Дата не указана'
+
+  return new Intl.DateTimeFormat('ru-RU', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date(date))
+}
+
+onMounted(loadDashboard)
 </script>
 
 <template>
@@ -55,9 +129,9 @@ const sections = [
         </div>
 
         <div class="admin-profile">
-          <div class="profile-avatar">А</div>
+          <div class="profile-avatar">{{ userInitial }}</div>
           <div>
-            <strong>Администратор</strong>
+            <strong>{{ userName }}</strong>
             <span>Управление системой</span>
           </div>
         </div>
@@ -77,6 +151,42 @@ const sections = [
           <Sparkles :size="48" :stroke-width="1.2" />
         </div>
       </section>
+
+      <section class="dashboard-stats">
+        <article class="dashboard-stat">
+          <div class="stat-icon">
+            <Globe :size="21" />
+          </div>
+          <div>
+            <span>Всего стран</span>
+            <strong>{{ loading ? '—' : countriesCount }}</strong>
+          </div>
+        </article>
+
+        <article class="dashboard-stat">
+          <div class="stat-icon">
+            <Map :size="21" />
+          </div>
+          <div>
+            <span>Всего туров</span>
+            <strong>{{ loading ? '—' : toursCount }}</strong>
+          </div>
+        </article>
+
+        <article class="dashboard-stat">
+          <div class="stat-icon">
+            <Users :size="21" />
+          </div>
+          <div>
+            <span>Всего клиентов</span>
+            <strong>{{ loading ? '—' : clientsCount }}</strong>
+          </div>
+        </article>
+      </section>
+
+      <p v-if="errorMessage" class="auth-error" role="alert">
+        {{ errorMessage }}
+      </p>
 
       <section class="dashboard-section">
         <div class="dashboard-section-heading">

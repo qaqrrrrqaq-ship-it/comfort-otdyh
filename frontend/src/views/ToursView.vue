@@ -1,46 +1,71 @@
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import {
   Plus,
   Trash2,
   MapPin,
   Ticket,
-  ArrowUpRight,
+  Pencil,
+  Eye,
 } from '@lucide/vue'
 
 import AppSidebar from '../components/AppSidebar.vue'
+import { toursApi } from '../services/api'
 
-const tours = ref([
-  {
-    id: 1,
-    name: 'Романтическая Италия',
-    number: 'TR-001',
-    country: 'Италия',
-  },
-  {
-    id: 2,
-    name: 'Парижские каникулы',
-    number: 'TR-002',
-    country: 'Франция',
-  },
-  {
-    id: 3,
-    name: 'Отдых на побережье',
-    number: 'TR-003',
-    country: 'Испания',
-  },
-  {
-    id: 4,
-    name: 'Греческие острова',
-    number: 'TR-004',
-    country: 'Греция',
-  },
-])
+const tours = ref([])
+const loading = ref(true)
+const errorMessage = ref('')
+const deletingId = ref(null)
 
-function deleteTour(id) {
-  tours.value = tours.value.filter((tour) => tour.id !== id)
+const currentUser = computed(() => {
+  try {
+    return JSON.parse(localStorage.getItem('auth_user') || '{}')
+  } catch {
+    return {}
+  }
+})
+
+const userName = computed(() => currentUser.value.name || 'Администратор')
+const userInitial = computed(() => userName.value.charAt(0).toUpperCase())
+
+async function loadTours() {
+  loading.value = true
+  errorMessage.value = ''
+
+  try {
+    const response = await toursApi.getAll()
+    tours.value = Array.isArray(response) ? response : response.data || []
+  } catch (error) {
+    errorMessage.value = error.message || 'Не удалось загрузить список туров.'
+  } finally {
+    loading.value = false
+  }
 }
+
+async function deleteTour(id) {
+  const tour = tours.value.find((item) => item.id === id)
+
+  if (!tour) return
+
+  if (!confirm(`Вы действительно хотите удалить тур «${tour.name}»?`)) {
+    return
+  }
+
+  deletingId.value = id
+  errorMessage.value = ''
+
+  try {
+    await toursApi.delete(id)
+    tours.value = tours.value.filter((item) => item.id !== id)
+  } catch (error) {
+    errorMessage.value = error.message || 'Не удалось удалить тур.'
+  } finally {
+    deletingId.value = null
+  }
+}
+
+onMounted(loadTours)
 </script>
 
 <template>
@@ -55,9 +80,9 @@ function deleteTour(id) {
         </div>
 
         <div class="admin-profile">
-          <div class="profile-avatar">А</div>
+          <div class="profile-avatar">{{ userInitial }}</div>
           <div>
-            <strong>Администратор</strong>
+            <strong>{{ userName }}</strong>
             <span>Управление системой</span>
           </div>
         </div>
@@ -90,7 +115,15 @@ function deleteTour(id) {
           </span>
         </div>
 
-        <div v-if="tours.length" class="tours-grid">
+        <div v-if="errorMessage" class="form-error">
+          {{ errorMessage }}
+        </div>
+
+        <div v-if="loading" class="tours-empty">
+          <p>Загружаем список туров...</p>
+        </div>
+
+        <div v-else-if="tours.length" class="tours-grid">
           <article
             v-for="tour in tours"
             :key="tour.id"
@@ -112,26 +145,47 @@ function deleteTour(id) {
 
               <div class="tour-card-country">
                 <MapPin :size="16" />
-                <span>{{ tour.country }}</span>
+                <span>{{ tour.country?.name || 'Страна не указана' }}</span>
               </div>
             </div>
 
             <div class="tour-card-bottom">
-              <span class="tour-status">В каталоге</span>
+              <span class="tour-status">
+                Клиентов: {{ tour.clients_count ?? 0 }}
+              </span>
 
-              <button
-                class="tour-delete-button"
-                type="button"
-                :aria-label="`Удалить тур ${tour.name}`"
-                @click="deleteTour(tour.id)"
-              >
-                <Trash2 :size="17" />
-              </button>
+              <div class="tour-card-actions">
+                <RouterLink
+                  :to="`/tours/${tour.id}`"
+                  class="tour-edit-button"
+                  :aria-label="`Посмотреть тур ${tour.name}`"
+                >
+                  <Eye :size="17" />
+                </RouterLink>
+
+                <RouterLink
+                  :to="`/tours/${tour.id}/edit`"
+                  class="tour-edit-button"
+                  :aria-label="`Редактировать тур ${tour.name}`"
+                >
+                  <Pencil :size="17" />
+                </RouterLink>
+
+                <button
+                  class="tour-delete-button"
+                  type="button"
+                  :aria-label="`Удалить тур ${tour.name}`"
+                  :disabled="deletingId === tour.id"
+                  @click="deleteTour(tour.id)"
+                >
+                  <Trash2 :size="17" />
+                </button>
+              </div>
             </div>
           </article>
         </div>
 
-        <div v-else class="tours-empty">
+        <div v-else-if="!loading" class="tours-empty">
           <Ticket :size="34" :stroke-width="1.4" />
           <h3>Пока нет туров</h3>
           <p>Добавьте первое туристическое предложение.</p>

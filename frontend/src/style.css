@@ -1380,3 +1380,492 @@ svg { display: block; }
 .closing-section .primary-button {
   margin-top: 28px;
 }
+.auth-error {
+  color: #b94b43;
+  background: #fbefed;
+  border: 1px solid #efd4d0;
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.auth-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+.sidebar-bottom button.sidebar-link {
+  width: 100%;
+  border: none;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sidebar-bottom button.sidebar-link:hover {
+  background: var(--sidebar-hover, rgba(42, 75, 58, 0.07));
+}
+
+.sidebar-bottom button.sidebar-link:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Dashboard statistics */
+
+.dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin: 30px 0 42px;
+}
+
+.dashboard-stat {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 22px;
+  background: #fff;
+  border: 1px solid #eeeae2;
+  border-radius: 16px;
+}
+
+.stat-icon,
+.recent-tour-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  color: #42634e;
+  background: #edf2eb;
+  border-radius: 13px;
+}
+
+.dashboard-stat div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.dashboard-stat span {
+  color: #85877f;
+  font-size: 13px;
+}
+
+.dashboard-stat strong {
+  color: #293d31;
+  font-size: 27px;
+  font-weight: 600;
+}
+
+.recent-tours-section {
+  margin-top: 42px;
+}
+
+.dashboard-view-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #496b53;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.dashboard-empty {
+  padding: 26px;
+  color: #85877f;
+  background: #fff;
+  border: 1px solid #eeeae2;
+  border-radius: 14px;
+  font-size: 14px;
+}
+
+.dashboard-empty a {
+  margin-left: 5px;
+  color: #496b53;
+}
+
+.recent-tours-list {
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #eeeae2;
+  border-radius: 16px;
+}
+
+.recent-tour-item {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 17px 20px;
+  border-bottom: 1px solid #f0eee8;
+}
+
+.recent-tour-item:last-child {
+  border-bottom: none;
+}
+
+.recent-tour-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.recent-tour-info strong {
+  color: #293d31;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.recent-tour-info span {
+  color: #85877f;
+  font-size: 12px;
+}
+
+.recent-tour-date {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #85877f;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+@media (max-width: 700px) {
+  .dashboard-stats {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin: 24px 0 32px;
+  }
+
+  .dashboard-stat {
+    padding: 17px;
+  }
+
+  .recent-tour-item {
+    flex-wrap: wrap;
+  }
+
+  .recent-tour-date {
+    width: 100%;
+    padding-left: 61px;
+  }
+}
+
+.country-success {
+  color: #42634e;
+  background: #edf4ec;
+  border: 1px solid #d8e6d6;
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0 0 18px;
+}
+.country-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.country-edit-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  color: #496b53;
+  background: #edf2eb;
+  border: none;
+  border-radius: 10px;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.country-edit-button:hover {
+  background: #dfe9dc;
+}
+
+.country-delete-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Country details */
+
+.country-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 25px;
+  color: #647568;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.country-back-link:hover {
+  color: #293d31;
+}
+
+.country-detail-hero {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 32px;
+  margin-bottom: 24px;
+  background: #f0f2e9;
+  border-radius: 18px;
+}
+
+.country-detail-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 68px;
+  height: 68px;
+  color: #496b53;
+  background: #fff;
+  border-radius: 18px;
+}
+
+.country-detail-hero h2 {
+  margin: 8px 0;
+  color: #293d31;
+  font-size: 30px;
+  font-weight: 600;
+}
+
+.country-detail-hero p {
+  margin: 0;
+  color: #777e74;
+  font-size: 14px;
+}
+
+.country-detail-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 40px;
+}
+
+.country-detail-stat {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #eeeae2;
+  border-radius: 15px;
+}
+
+.country-detail-stat div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.country-detail-stat span {
+  color: #85877f;
+  font-size: 13px;
+}
+
+.country-detail-stat strong {
+  color: #293d31;
+  font-size: 25px;
+}
+
+.country-detail-section {
+  margin-top: 20px;
+}
+
+.country-detail-tours {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.country-detail-tour {
+  padding: 22px;
+  background: #fff;
+  border: 1px solid #eeeae2;
+  border-radius: 16px;
+}
+
+.country-tour-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.country-tour-clients-count {
+  margin-left: auto;
+  color: #647568;
+  font-size: 12px;
+}
+
+.country-tour-clients {
+  margin-top: 20px;
+  padding-top: 17px;
+  border-top: 1px solid #f0eee8;
+}
+
+.country-clients-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 14px;
+  color: #647568;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.country-no-clients {
+  color: #92958c;
+  font-size: 13px;
+}
+
+.country-clients-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.country-client-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.country-client-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  color: #496b53;
+  background: #edf2eb;
+  border-radius: 50%;
+}
+
+.country-client-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.country-client-info strong {
+  color: #293d31;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.country-client-info span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #85877f;
+  font-size: 12px;
+}
+
+.country-client-number {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: #85877f;
+  font-size: 12px;
+}
+
+@media (max-width: 700px) {
+  .country-detail-hero {
+    align-items: flex-start;
+    padding: 22px;
+  }
+
+  .country-detail-hero h2 {
+    font-size: 24px;
+  }
+
+  .country-detail-stats {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .country-tour-heading {
+    flex-wrap: wrap;
+  }
+
+  .country-tour-clients-count {
+    width: 100%;
+    margin-left: 50px;
+  }
+
+  .country-client-item {
+    flex-wrap: wrap;
+  }
+
+  .country-client-number {
+    margin-left: 48px;
+  }
+}
+
+.inline-tour-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.cancel-tour-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border-color, #e5e7e2);
+  border-radius: 9px;
+  background: transparent;
+  color: #64746a;
+  cursor: pointer;
+}
+
+.cancel-tour-button:hover {
+  background: #f2f4ef;
+}
+
+.inline-tour-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.tour-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tour-edit-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #e5e9e3;
+  border-radius: 10px;
+  color: #536b5b;
+  background: transparent;
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s;
+}
+
+.tour-edit-button:hover {
+  background: #edf2eb;
+  color: #294d37;
+}

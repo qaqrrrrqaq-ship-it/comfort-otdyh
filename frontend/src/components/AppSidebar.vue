@@ -1,6 +1,7 @@
 
 <script setup>
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
 
 import {
   Sparkles,
@@ -15,7 +16,11 @@ import {
   X,
 } from '@lucide/vue'
 
-defineProps({
+import { authApi } from '../services/api'
+
+const router = useRouter()
+
+const props = defineProps({
   active: {
     type: String,
     default: '',
@@ -23,9 +28,28 @@ defineProps({
 })
 
 const menuOpen = ref(false)
+const loggingOut = ref(false)
 
 function closeMenu() {
   menuOpen.value = false
+}
+
+async function logout() {
+  if (loggingOut.value) return
+
+  loggingOut.value = true
+
+  try {
+    await authApi.logout()
+  } catch (error) {
+    console.error('Ошибка выхода из аккаунта:', error)
+  } finally {
+    localStorage.removeItem('auth_token')
+    localStorage.removeItem('auth_user')
+
+    closeMenu()
+    router.replace({ name: 'home' })
+  }
 }
 </script>
 
@@ -67,7 +91,7 @@ function closeMenu() {
       <RouterLink
         to="/dashboard"
         class="sidebar-link"
-        :class="{ active: active === 'dashboard' }"
+        :class="{ active: props.active === 'dashboard' }"
         @click="closeMenu"
       >
         <LayoutDashboard :size="19" />
@@ -77,7 +101,7 @@ function closeMenu() {
       <RouterLink
         to="/countries"
         class="sidebar-link"
-        :class="{ active: active === 'countries' }"
+        :class="{ active: props.active === 'countries' }"
         @click="closeMenu"
       >
         <Globe :size="19" />
@@ -87,7 +111,7 @@ function closeMenu() {
       <RouterLink
         to="/clients"
         class="sidebar-link"
-        :class="{ active: active === 'clients' }"
+        :class="{ active: props.active === 'clients' }"
         @click="closeMenu"
       >
         <Users :size="19" />
@@ -97,7 +121,7 @@ function closeMenu() {
       <RouterLink
         to="/tours"
         class="sidebar-link"
-        :class="{ active: active === 'tours' }"
+        :class="{ active: props.active === 'tours' }"
         @click="closeMenu"
       >
         <Map :size="19" />
@@ -107,7 +131,7 @@ function closeMenu() {
       <RouterLink
         to="/hotels"
         class="sidebar-link"
-        :class="{ active: active === 'hotels' }"
+        :class="{ active: props.active === 'hotels' }"
         @click="closeMenu"
       >
         <Hotel :size="19" />
@@ -121,10 +145,15 @@ function closeMenu() {
         <span>На главную</span>
       </RouterLink>
 
-      <RouterLink to="/login" class="sidebar-link logout-link" @click="closeMenu">
+      <button
+        type="button"
+        class="sidebar-link logout-link"
+        :disabled="loggingOut"
+        @click="logout"
+      >
         <LogOut :size="19" />
         <span>Выйти</span>
-      </RouterLink>
+      </button>
     </div>
   </aside>
 </template>

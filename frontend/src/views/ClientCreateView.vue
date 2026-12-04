@@ -1,6 +1,7 @@
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import {
   UserPlus,
   User,
@@ -8,26 +9,83 @@ import {
   Ticket,
   ArrowLeft,
   Check,
+  Save,
 } from '@lucide/vue'
 
 import AppSidebar from '../components/AppSidebar.vue'
+import { clientsApi, toursApi } from '../services/api'
+
+const route = useRoute()
+const router = useRouter()
+
+const isEdit = computed(() => Boolean(route.params.id))
 
 const fullName = ref('')
 const phone = ref('')
 const clientNumber = ref('')
 const selectedTour = ref('')
 
+const tours = ref([])
+const loadingTours = ref(true)
+const loadingClient = ref(false)
+const saving = ref(false)
+
 const errorMessage = ref('')
 const successMessage = ref('')
 
-const tours = [
-  'Романтическая Италия',
-  'Парижские каникулы',
-  'Отдых на побережье',
-  'Греческие острова',
-]
+const currentUser = computed(() => {
+  try {
+    return JSON.parse(localStorage.getItem('auth_user') || '{}')
+  } catch {
+    return {}
+  }
+})
 
-function submitClient() {
+const userName = computed(() => currentUser.value.name || 'Администратор')
+const userInitial = computed(() => userName.value.charAt(0).toUpperCase())
+
+async function loadData() {
+  loadingTours.value = true
+  loadingClient.value = isEdit.value
+  errorMessage.value = ''
+
+  try {
+    const [toursResponse, clientResponse] = await Promise.all([
+      toursApi.getAll(),
+      isEdit.value
+        ? clientsApi.get(route.params.id)
+        : Promise.resolve(null),
+    ])
+
+    tours.value = Array.isArray(toursResponse)
+      ? toursResponse
+      : toursResponse.data || toursResponse.tours || []
+
+    if (isEdit.value) {
+      const client =
+        clientResponse.client ||
+        clientResponse.data ||
+        clientResponse
+
+      fullName.value = client.full_name || ''
+      phone.value = client.phone || ''
+      clientNumber.value = client.number || ''
+
+      selectedTour.value = client.tour_id
+        ? String(client.tour_id)
+        : client.tour?.id
+          ? String(client.tour.id)
+          : ''
+    }
+  } catch (error) {
+    errorMessage.value = error.message || 'Не удалось загрузить данные.'
+  } finally {
+    loadingTours.value = false
+    loadingClient.value = false
+  }
+}
+
+async function submitClient() {
   errorMessage.value = ''
   successMessage.value = ''
 
@@ -40,14 +98,46 @@ function submitClient() {
     return
   }
 
-  successMessage.value =
-    'Форма заполнена. Сохранение клиента подключим позже.'
+  saving.value = true
 
-  fullName.value = ''
-  phone.value = ''
-  clientNumber.value = ''
-  selectedTour.value = ''
+  const data = {
+    full_name: fullName.value.trim(),
+    phone: phone.value.trim(),
+    number: clientNumber.value.trim(),
+    tour_id: selectedTour.value ? Number(selectedTour.value) : null,
+  }
+
+  try {
+    if (isEdit.value) {
+      await clientsApi.update(route.params.id, data)
+      successMessage.value = 'Данные клиента успешно обновлены.'
+
+      setTimeout(() => {
+        router.push('/clients')
+      }, 700)
+    } else {
+      await clientsApi.create(data)
+
+      successMessage.value = 'Клиент успешно добавлен.'
+
+      fullName.value = ''
+      phone.value = ''
+      clientNumber.value = ''
+      selectedTour.value = ''
+    }
+  } catch (error) {
+    if (error.errors) {
+      errorMessage.value =
+        Object.values(error.errors).flat()[0] || error.message
+    } else {
+      errorMessage.value = error.message || 'Не удалось сохранить клиента.'
+    }
+  } finally {
+    saving.value = false
+  }
 }
+
+onMounted(loadData)
 </script>
 
 <template>
@@ -58,13 +148,13 @@ function submitClient() {
       <header class="dashboard-header">
         <div>
           <span class="section-label">УПРАВЛЕНИЕ КЛИЕНТАМИ</span>
-          <h1>Добавление клиента</h1>
+          <h1>{{ isEdit ? 'Редактирование клиента' : 'Добавление клиента' }}</h1>
         </div>
 
         <div class="admin-profile">
-          <div class="profile-avatar">А</div>
+          <div class="profile-avatar">{{ userInitial }}</div>
           <div>
-            <strong>Администратор</strong>
+            <strong>{{ userName }}</strong>
             <span>Управление системой</span>
           </div>
         </div>
@@ -72,10 +162,13 @@ function submitClient() {
 
       <section class="page-intro">
         <div>
-          <h2>Новый путешественник</h2>
+          <h2>{{ isEdit ? 'Изменение данных путешественника' : 'Новый путешественник' }}</h2>
           <p>
-            Добавьте клиента в систему и при необходимости
-            назначьте ему туристическое предложение.
+            {{
+              isEdit
+                ? 'Обновите информацию о клиенте и его туристическом предложении.'
+                : 'Добавьте клиента в систему и при необходимости назначьте ему туристическое предложение.'
+            }}
           </p>
         </div>
       </section>
@@ -83,15 +176,23 @@ function submitClient() {
       <section class="form-section client-form-section">
         <div class="form-heading">
           <div class="form-heading-icon">
-            <UserPlus :size="25" :stroke-width="1.5" />
+            <UserPlus v-if="!isEdit" :size="25" :stroke-width="1.5" />
+            <Save v-else :size="25" :stroke-width="1.5" />
           </div>
 
-          <span class="section-label">НОВАЯ ЗАПИСЬ</span>
+          <span class="section-label">
+            {{ isEdit ? 'ИЗМЕНЕНИЕ ЗАПИСИ' : 'НОВАЯ ЗАПИСЬ' }}
+          </span>
+
           <h2>Информация о клиенте</h2>
           <p>Заполните необходимые данные.</p>
         </div>
 
-        <form class="admin-form" @submit.prevent="submitClient">
+        <div v-if="loadingClient" class="form-loading">
+          Загрузка информации о клиенте...
+        </div>
+
+        <form v-else class="admin-form" @submit.prevent="submitClient">
           <label for="fullName">
             <User :size="15" />
             Фамилия, имя и отчество
@@ -144,18 +245,19 @@ function submitClient() {
           <select
             id="selectedTour"
             v-model="selectedTour"
+            :disabled="loadingTours"
             @change="errorMessage = ''; successMessage = ''"
           >
             <option value="">
-              Не назначать тур
+              {{ loadingTours ? 'Загрузка туров...' : 'Не назначать тур' }}
             </option>
 
             <option
               v-for="tour in tours"
-              :key="tour"
-              :value="tour"
+              :key="tour.id"
+              :value="String(tour.id)"
             >
-              {{ tour }}
+              {{ tour.name }}
             </option>
           </select>
 
@@ -174,9 +276,21 @@ function submitClient() {
               Вернуться к списку
             </RouterLink>
 
-            <button type="submit" class="primary-button">
-              <UserPlus :size="17" />
-              Сохранить клиента
+            <button
+              type="submit"
+              class="primary-button"
+              :disabled="saving || loadingTours"
+            >
+              <UserPlus v-if="!isEdit" :size="17" />
+              <Save v-else :size="17" />
+
+              {{
+                saving
+                  ? 'Сохранение...'
+                  : isEdit
+                    ? 'Сохранить изменения'
+                    : 'Сохранить клиента'
+              }}
             </button>
           </div>
         </form>
@@ -184,3 +298,11 @@ function submitClient() {
     </main>
   </div>
 </template>
+
+<style scoped>
+.form-loading {
+  padding: 35px 20px;
+  color: #879187;
+  text-align: center;
+}
+</style>

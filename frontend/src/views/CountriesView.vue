@@ -1,22 +1,91 @@
 
 <script setup>
-import { ref } from 'vue'
-import { Plus, Trash2, Globe2, ArrowUpRight } from '@lucide/vue'
+import { ref, computed, onMounted } from 'vue'
+import {
+  Plus,
+  Trash2,
+  Globe2,
+  Pencil,
+  Eye,
+} from '@lucide/vue'
 
 import AppSidebar from '../components/AppSidebar.vue'
+import { countriesApi } from '../services/api'
 
-const countries = ref([
-  { id: 1, name: 'Италия' },
-  { id: 2, name: 'Франция' },
-  { id: 3, name: 'Испания' },
-  { id: 4, name: 'Греция' },
-])
+const countries = ref([])
+const loading = ref(true)
+const deletingId = ref(null)
+const errorMessage = ref('')
+const successMessage = ref('')
 
-function deleteCountry(id) {
-  countries.value = countries.value.filter(
-    (country) => country.id !== id,
-  )
+const currentUser = computed(() => {
+  try {
+    return JSON.parse(localStorage.getItem('auth_user') || '{}')
+  } catch {
+    return {}
+  }
+})
+
+const userName = computed(() => {
+  return currentUser.value.name || 'Администратор'
+})
+
+const userInitial = computed(() => {
+  return userName.value.charAt(0).toUpperCase()
+})
+
+async function loadCountries() {
+  loading.value = true
+  errorMessage.value = ''
+
+  try {
+    countries.value = await countriesApi.getAll()
+  } catch (error) {
+    errorMessage.value =
+      error.message || 'Не удалось загрузить список стран.'
+  } finally {
+    loading.value = false
+  }
 }
+
+async function deleteCountry(id) {
+  const country = countries.value.find((item) => item.id === id)
+
+  if (!country) return
+
+  const confirmed = window.confirm(
+    `Вы действительно хотите удалить страну «${country.name}»?`,
+  )
+
+  if (!confirmed) return
+
+  deletingId.value = id
+  errorMessage.value = ''
+  successMessage.value = ''
+
+  try {
+    await countriesApi.delete(id)
+
+    countries.value = countries.value.filter(
+      (item) => item.id !== id,
+    )
+
+    successMessage.value = `Страна «${country.name}» успешно удалена.`
+  } catch (error) {
+    if (error.status === 422) {
+      errorMessage.value =
+        error.message ||
+        'Нельзя удалить страну, к которой привязаны туры.'
+    } else {
+      errorMessage.value =
+        error.message || 'Не удалось удалить страну.'
+    }
+  } finally {
+    deletingId.value = null
+  }
+}
+
+onMounted(loadCountries)
 </script>
 
 <template>
@@ -31,9 +100,9 @@ function deleteCountry(id) {
         </div>
 
         <div class="admin-profile">
-          <div class="profile-avatar">А</div>
+          <div class="profile-avatar">{{ userInitial }}</div>
           <div>
-            <strong>Администратор</strong>
+            <strong>{{ userName }}</strong>
             <span>Управление системой</span>
           </div>
         </div>
@@ -66,7 +135,22 @@ function deleteCountry(id) {
           </span>
         </div>
 
-        <div v-if="countries.length" class="countries-grid">
+        <p v-if="errorMessage" class="auth-error" role="alert">
+          {{ errorMessage }}
+        </p>
+
+        <p v-if="successMessage" class="country-success" role="status">
+          {{ successMessage }}
+        </p>
+
+        <div v-if="loading" class="countries-empty">
+          Загружаем список стран...
+        </div>
+
+        <div
+          v-else-if="countries.length"
+          class="countries-grid"
+        >
           <article
             v-for="(country, index) in countries"
             :key="country.id"
@@ -88,16 +172,38 @@ function deleteCountry(id) {
             </div>
 
             <div class="country-card-bottom">
-              <span class="country-status">В справочнике</span>
+              <span class="country-status">
+                {{ country.tours_count ?? 0 }}
+                {{ country.tours_count === 1 ? 'тур' : 'туров' }}
+              </span>
 
-              <button
-                class="country-delete-button"
-                type="button"
-                :aria-label="`Удалить страну ${country.name}`"
-                @click="deleteCountry(country.id)"
-              >
-                <Trash2 :size="17" />
-              </button>
+              <div class="country-card-actions">
+                <RouterLink
+                  :to="`/countries/${country.id}`"
+                  class="country-edit-button"
+                  :aria-label="`Подробнее о стране ${country.name}`"
+                >
+                  <Eye :size="17" />
+                </RouterLink>
+
+                <RouterLink
+                  :to="`/countries/${country.id}/edit`"
+                  class="country-edit-button"
+                  :aria-label="`Редактировать страну ${country.name}`"
+                >
+                  <Pencil :size="17" />
+                </RouterLink>
+
+                <button
+                  class="country-delete-button"
+                  type="button"
+                  :aria-label="`Удалить страну ${country.name}`"
+                  :disabled="deletingId === country.id"
+                  @click="deleteCountry(country.id)"
+                >
+                  <Trash2 :size="17" />
+                </button>
+              </div>
             </div>
           </article>
         </div>

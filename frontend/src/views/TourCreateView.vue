@@ -1,31 +1,72 @@
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
 import {
   Plus,
   Ticket,
   MapPin,
   ArrowLeft,
   Check,
+  Pencil,
 } from '@lucide/vue'
 
 import AppSidebar from '../components/AppSidebar.vue'
+import { toursApi, countriesApi } from '../services/api'
+
+const route = useRoute()
+
+const isEdit = computed(() => Boolean(route.params.id))
 
 const tourName = ref('')
 const tourNumber = ref('')
 const selectedCountry = ref('')
 
+const countries = ref([])
+const loading = ref(true)
+const saving = ref(false)
+
 const errorMessage = ref('')
 const successMessage = ref('')
 
-const countries = [
-  'Италия',
-  'Франция',
-  'Испания',
-  'Греция',
-]
+const currentUser = computed(() => {
+  try {
+    return JSON.parse(localStorage.getItem('auth_user') || '{}')
+  } catch {
+    return {}
+  }
+})
 
-function submitTour() {
+const userName = computed(() => currentUser.value.name || 'Администратор')
+const userInitial = computed(() => userName.value.charAt(0).toUpperCase())
+
+async function loadData() {
+  loading.value = true
+  errorMessage.value = ''
+
+  try {
+    const countriesResponse = await countriesApi.getAll()
+
+    countries.value = Array.isArray(countriesResponse)
+      ? countriesResponse
+      : countriesResponse.data || []
+
+    if (isEdit.value) {
+      const response = await toursApi.get(route.params.id)
+      const tour = response.tour || response.data || response
+
+      tourName.value = tour.name || ''
+      tourNumber.value = tour.number || ''
+      selectedCountry.value = String(tour.country_id || tour.country?.id || '')
+    }
+  } catch (error) {
+    errorMessage.value = error.message || 'Не удалось загрузить данные.'
+  } finally {
+    loading.value = false
+  }
+}
+
+async function submitTour() {
   errorMessage.value = ''
   successMessage.value = ''
 
@@ -34,13 +75,38 @@ function submitTour() {
     return
   }
 
-  successMessage.value =
-    'Форма заполнена. Сохранение тура подключим позже.'
+  saving.value = true
 
-  tourName.value = ''
-  tourNumber.value = ''
-  selectedCountry.value = ''
+  const data = {
+    name: tourName.value.trim(),
+    number: tourNumber.value.trim(),
+    country_id: Number(selectedCountry.value),
+  }
+
+  try {
+    if (isEdit.value) {
+      await toursApi.update(route.params.id, data)
+      successMessage.value = 'Изменения успешно сохранены.'
+    } else {
+      await toursApi.create(data)
+
+      successMessage.value = 'Тур успешно добавлен.'
+      tourName.value = ''
+      tourNumber.value = ''
+      selectedCountry.value = ''
+    }
+  } catch (error) {
+    if (error.errors) {
+      errorMessage.value = Object.values(error.errors).flat()[0] || error.message
+    } else {
+      errorMessage.value = error.message || 'Не удалось сохранить тур.'
+    }
+  } finally {
+    saving.value = false
+  }
 }
+
+onMounted(loadData)
 </script>
 
 <template>
@@ -51,13 +117,13 @@ function submitTour() {
       <header class="dashboard-header">
         <div>
           <span class="section-label">УПРАВЛЕНИЕ ТУРАМИ</span>
-          <h1>Добавление тура</h1>
+          <h1>{{ isEdit ? 'Редактирование тура' : 'Добавление тура' }}</h1>
         </div>
 
         <div class="admin-profile">
-          <div class="profile-avatar">А</div>
+          <div class="profile-avatar">{{ userInitial }}</div>
           <div>
-            <strong>Администратор</strong>
+            <strong>{{ userName }}</strong>
             <span>Управление системой</span>
           </div>
         </div>
@@ -65,10 +131,12 @@ function submitTour() {
 
       <section class="page-intro">
         <div>
-          <h2>Новое путешествие.</h2>
+          <h2>{{ isEdit ? 'Изменение предложения.' : 'Новое путешествие.' }}</h2>
           <p>
-            Создайте туристическое предложение
-            и укажите страну назначения.
+            {{ isEdit
+              ? 'Обновите информацию о туристическом предложении.'
+              : 'Создайте туристическое предложение и укажите страну назначения.'
+            }}
           </p>
         </div>
       </section>
@@ -76,15 +144,22 @@ function submitTour() {
       <section class="form-section tour-form-section">
         <div class="form-heading">
           <div class="form-heading-icon">
-            <Ticket :size="25" :stroke-width="1.5" />
+            <Pencil v-if="isEdit" :size="25" :stroke-width="1.5" />
+            <Ticket v-else :size="25" :stroke-width="1.5" />
           </div>
 
-          <span class="section-label">НОВОЕ ПРЕДЛОЖЕНИЕ</span>
+          <span class="section-label">
+            {{ isEdit ? 'ИЗМЕНЕНИЕ ДАННЫХ' : 'НОВОЕ ПРЕДЛОЖЕНИЕ' }}
+          </span>
           <h2>Информация о туре</h2>
           <p>Заполните все обязательные поля.</p>
         </div>
 
-        <form class="admin-form" @submit.prevent="submitTour">
+        <div v-if="loading" class="form-message">
+          Загружаем данные...
+        </div>
+
+        <form v-else class="admin-form" @submit.prevent="submitTour">
           <label for="tourName">
             Название тура
           </label>
@@ -122,6 +197,7 @@ function submitTour() {
             id="selectedCountry"
             v-model="selectedCountry"
             required
+            :disabled="countries.length === 0"
             @change="errorMessage = ''; successMessage = ''"
           >
             <option value="" disabled>
@@ -130,10 +206,10 @@ function submitTour() {
 
             <option
               v-for="country in countries"
-              :key="country"
-              :value="country"
+              :key="country.id"
+              :value="String(country.id)"
             >
-              {{ country }}
+              {{ country.name }}
             </option>
           </select>
 
@@ -152,12 +228,21 @@ function submitTour() {
               Вернуться к списку
             </RouterLink>
 
-            <button type="submit" class="primary-button">
-              <Plus :size="18" />
-              Сохранить тур
+            <button
+              type="submit"
+              class="primary-button"
+              :disabled="saving || countries.length === 0"
+            >
+              <Check v-if="isEdit" :size="18" />
+              <Plus v-else :size="18" />
+              {{ saving ? 'Сохранение...' : isEdit ? 'Сохранить изменения' : 'Сохранить тур' }}
             </button>
           </div>
         </form>
+
+        <p v-if="!loading && !countries.length" class="form-message form-error">
+          Сначала добавьте хотя бы одну страну назначения.
+        </p>
       </section>
     </main>
   </div>
